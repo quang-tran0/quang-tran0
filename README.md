@@ -8,7 +8,6 @@
 
 <!-- SOCIAL BADGES -->
 <p align="center">
-  <a href="https://github.com/quang-tran0"><img height="40" src="./assets/github-pill.svg" alt="Visit Quang Tran's GitHub profile" /></a>&nbsp;&nbsp;
   <a href="https://www.linkedin.com/in/quang-tran0/"><img height="40" src="./assets/linkedin-pill.svg" alt="Connect with Quang Tran on LinkedIn" /></a>&nbsp;&nbsp;
   <a href="mailto:quang.trd05@gmail.com"><img height="40" src="./assets/email-pill.svg" alt="Email Quang Tran" /></a>&nbsp;&nbsp;
   <img height="40" src="https://raw.githubusercontent.com/quang-tran0/quang-tran0/metrics/followers-pill.svg" alt="GitHub followers" />&nbsp;&nbsp;
@@ -19,9 +18,9 @@
 
 ## About Me
 
-- Computer Engineering student at **Ho Chi Minh City University of Technology (HCMUT)**
+- Final-year Computer Engineering student at **Ho Chi Minh City University of Technology (HCMUT)**
 - Focused on **Digital IC Design & Verification**, **RTL**, **FPGA**, and **Embedded Systems**
-- Working with **SystemVerilog**, **UVM**, **AMBA APB/AHB/AXI**, **UART/I2C/SPI**, and STM32/ESP32 integration
+- Working with **SystemVerilog**, **UVM**, **AMBA APB/AHB-Lite**, **UART/I2C/SPI**, and STM32/ESP32 integration
 
 ---
 
@@ -29,28 +28,10 @@
 
 | Project | Description | Tech |
 | --- | --- | --- |
-| [AMBA VIP](https://github.com/quang-tran0/amba-vip) | Reusable UVM 1.2 master VIPs and self-checking environments for APB and AHB-Lite; AXI is planned as **Future Work**. | SystemVerilog / UVM / APB / AHB-Lite |
-| [UART Verification IP](https://github.com/quang-tran0/ictc-uart-vip) | Reusable two-agent UVM UART VIP with active/passive modes, configurable framing, error injection, protocol checking, and coverage. | SystemVerilog / UVM |
-| [APB 8-bit Timer Verification](https://github.com/quang-tran0/ICTC-APB-8bit-Timer-Verification) | Layered SystemVerilog environment covering APB access, up/down counting, clock division, W1C status, interrupts, and a 56-test regression. | SystemVerilog / APB |
-| [RTL Peripherals](https://github.com/quang-tran0/rtl-peripherals) | Hand-written UART, I2C, and SPI RTL modules with directed QuestaSim testbenches. | SystemVerilog / UART / I2C / SPI |
-| [Simple FOTA](https://github.com/quang-tran0/Simple-FOTA) | STM32F103 bootloader and ESP32 gateway with a CoreIoT OTA flow, checked UART transfer, flash programming, and application handoff. | C / C++ / STM32 / ESP32 |
-| [FPGA SD SPI Controller](https://github.com/quang-tran0/fpga-sd-spi-controller) | **In Progress** — SystemVerilog SPI master, reusable UVM VIP, test sequences, and early SD controller RTL. | SystemVerilog / UVM / SPI |
-
----
-
-<!-- GITHUB STATS -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/quang-tran0/quang-tran0/metrics/github-stats-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/quang-tran0/quang-tran0/metrics/github-stats-light.svg" />
-    <img width="49%" src="https://raw.githubusercontent.com/quang-tran0/quang-tran0/metrics/github-stats-light.svg" alt="Quang Tran's GitHub stats" />
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/quang-tran0/quang-tran0/metrics/streak-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/quang-tran0/quang-tran0/metrics/streak-light.svg" />
-    <img width="49%" src="https://raw.githubusercontent.com/quang-tran0/quang-tran0/metrics/streak-light.svg" alt="Quang Tran's contribution streak" />
-  </picture>
-</p>
+| [**TPU-like FPGA Accelerator**](https://github.com/quang-tran0/capstone-project/tree/dev) | **Thesis (team of 3), ongoing** — INT8 16x16 systolic array for sentence embedding on Kria KV260. | SystemVerilog, Vivado, Python, C |
+| [**UART IP Verification**](https://github.com/quang-tran0/ictc-project-final) | UVM environment for an encrypted UART IP with an AHB-Lite interface: AHB and UART agents, scoreboard, and functional coverage. | SystemVerilog, UVM, QuestaSim |
+| [**APB 8-bit Timer**](https://github.com/quang-tran0/ICTC-APB-8bit-Timer-Verification) | Up/down timer RTL with an APB slave interface and interrupts, plus a self-checking testbench. | SystemVerilog, QuestaSim |
+| [**STM32 FOTA via ESP32**](https://github.com/quang-tran0/Simple-FOTA) | Over-the-air updates for STM32F103: a bootloader and an ESP32 gateway flashing over UART. | C/C++, STM32, ESP32, PlatformIO |
 
 <!-- FOOTER -->
 <p align="center">

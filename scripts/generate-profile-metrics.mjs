@@ -27,23 +27,6 @@ const PILL_SPECS = {
   },
 };
 
-const THEMES = {
-  light: {
-    background: "#FFFFFF",
-    border: "#D0D7DE",
-    primary: "#1F2328",
-    secondary: "#59636E",
-    accent: "#188BD2",
-  },
-  dark: {
-    background: "#0D1117",
-    border: "#30363D",
-    primary: "#F0F6FC",
-    secondary: "#8B949E",
-    accent: "#58A6FF",
-  },
-};
-
 function escapeXml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -103,56 +86,6 @@ function metricPillSvg(kind, value) {
   <text x="39" y="20" fill="#FFFFFF" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="14" font-weight="600">${escapeXml(spec.label)}</text>
   <rect x="${capsuleX}" y="7" width="${capsuleWidth}" height="26" rx="13" fill="#000000" fill-opacity=".16" />
   <text x="${capsuleX + capsuleWidth / 2}" y="20" fill="#FFFFFF" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="600">${escapeXml(displayValue)}</text>
-</svg>
-`;
-}
-
-function statsCardSvg(data, themeName) {
-  const theme = THEMES[themeName];
-  if (!theme) throw new Error(`Unknown theme: ${themeName}`);
-
-  const metrics = [
-    [`Contributions ${data.year}`, data.contributions],
-    [`Commits ${data.year}`, data.commits],
-    [`Pull Requests ${data.year}`, data.pullRequests],
-    ["Stars Earned", data.stars],
-  ];
-  const positions = [
-    [24, 77],
-    [252, 77],
-    [24, 134],
-    [252, 134],
-  ];
-  const metricMarkup = metrics
-    .map(([label, value], index) => {
-      const [x, y] = positions[index];
-      return `  <g transform="translate(${x} ${y})">
-    <rect width="4" height="40" rx="2" fill="${theme.accent}" />
-    <text x="14" y="13" fill="${theme.secondary}" font-family="Arial, sans-serif" font-size="12">${escapeXml(label)}</text>
-    <text x="14" y="37" fill="${theme.primary}" font-family="Arial, sans-serif" font-size="22" font-weight="700">${escapeXml(Number(value).toLocaleString("en-US"))}</text>
-  </g>`;
-    })
-    .join("\n");
-
-  const description = metrics
-    .map(([label, value]) => `${label}: ${value}`)
-    .join(", ");
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="195" viewBox="0 0 480 195" role="img" aria-labelledby="title desc">
-  <title id="title">${escapeXml(data.displayName)}&apos;s GitHub Stats</title>
-  <desc id="desc">${escapeXml(description)}</desc>
-  <rect x=".5" y=".5" width="479" height="194" rx="12" fill="${theme.background}" stroke="${theme.border}" />
-  <text x="24" y="37" fill="${theme.accent}" font-family="Arial, sans-serif" font-size="20" font-weight="700">${escapeXml(data.displayName)}&apos;s GitHub Stats</text>
-  <text x="24" y="57" fill="${theme.secondary}" font-family="Arial, sans-serif" font-size="12">@${escapeXml(data.login)}</text>
-  <g fill="none" stroke="${theme.accent}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".42">
-    <path d="M358 27h28v15h28V31h28" />
-    <circle cx="358" cy="27" r="2.5" fill="${theme.accent}" />
-    <circle cx="386" cy="42" r="2.5" fill="${theme.accent}" />
-    <circle cx="414" cy="31" r="2.5" fill="${theme.accent}" />
-    <circle cx="442" cy="31" r="2.5" fill="${theme.accent}" />
-  </g>
-  <line x1="24" y1="66.5" x2="456" y2="66.5" stroke="${theme.border}" />
-${metricMarkup}
 </svg>
 `;
 }
@@ -226,33 +159,27 @@ async function fetchOwnedRepositories(owner, token) {
   throw new Error("Repository pagination exceeded 2,000 repositories");
 }
 
-async function fetchContributionData(owner, token, from, to) {
+async function fetchProfile(owner, token) {
   const query = `
-    query ProfileMetrics($login: String!, $from: DateTime!, $to: DateTime!) {
+    query ProfileMetrics($login: String!) {
       user(login: $login) {
         login
-        name
         followers { totalCount }
-        contributionsCollection(from: $from, to: $to) {
-          contributionCalendar { totalContributions }
-          totalCommitContributions
-          totalPullRequestContributions
-        }
       }
     }
   `;
   const response = await requestJson(
     "https://api.github.com/graphql",
     token,
-    "Contribution data",
+    "Profile data",
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query, variables: { login: owner, from, to } }),
+      body: JSON.stringify({ query, variables: { login: owner } }),
     },
   );
   if (response.errors?.length) {
-    throw new Error("Contribution data returned GraphQL errors");
+    throw new Error("Profile data returned GraphQL errors");
   }
   if (!response.data?.user) throw new Error(`GitHub user ${owner} was not found`);
   return response.data.user;
@@ -265,47 +192,22 @@ async function generate(outputDirectory) {
   if (!githubToken) throw new Error("GITHUB_TOKEN is required");
   if (!owner) throw new Error("GITHUB_REPOSITORY_OWNER is required");
 
-  const now = new Date();
-  const year = now.getUTCFullYear();
-  const from = new Date(Date.UTC(year, 0, 1)).toISOString();
-  const to = now.toISOString();
-
   const [profile, repositories] = await Promise.all([
-    fetchContributionData(owner, githubToken, from, to),
+    fetchProfile(owner, githubToken),
     fetchOwnedRepositories(owner, githubToken),
   ]);
 
-  const contributions = profile.contributionsCollection;
-  const data = {
-    login: profile.login,
-    displayName: profile.name || profile.login,
-    year,
-    contributions: requireNonNegativeInteger(
-      contributions.contributionCalendar.totalContributions,
-      "Contributions",
-    ),
-    commits: requireNonNegativeInteger(
-      contributions.totalCommitContributions,
-      "Commits",
-    ),
-    pullRequests: requireNonNegativeInteger(
-      contributions.totalPullRequestContributions,
-      "Pull requests",
-    ),
-    followers: requireNonNegativeInteger(
-      profile.followers.totalCount,
-      "Followers",
-    ),
-    stars: sumStars(repositories, owner),
-  };
+  const followers = requireNonNegativeInteger(
+    profile.followers.totalCount,
+    "Followers",
+  );
+  const stars = sumStars(repositories, owner);
 
   const outputPath = resolve(outputDirectory);
   await mkdir(outputPath, { recursive: true });
   const assets = {
-    "github-stats-light.svg": statsCardSvg(data, "light"),
-    "github-stats-dark.svg": statsCardSvg(data, "dark"),
-    "followers-pill.svg": metricPillSvg("followers", data.followers),
-    "stars-pill.svg": metricPillSvg("stars", data.stars),
+    "followers-pill.svg": metricPillSvg("followers", followers),
+    "stars-pill.svg": metricPillSvg("stars", stars),
   };
   await Promise.all(
     Object.entries(assets).map(([name, contents]) =>
@@ -314,7 +216,7 @@ async function generate(outputDirectory) {
   );
 
   console.log(
-    `Generated metrics for ${data.login}: ${data.contributions} contributions, ${data.stars} stars, ${data.followers} followers`,
+    `Generated metrics for ${profile.login}: ${stars} stars, ${followers} followers`,
   );
 }
 
@@ -329,19 +231,6 @@ async function selfTest() {
   assert.equal(escapeXml(`RTL & <verification> "lab"`), "RTL &amp; &lt;verification&gt; &quot;lab&quot;");
   assert.equal(formatCompact(1234), "1.2K");
   assert.equal(formatCompact(999_999), "1M");
-
-  const fixture = {
-    login: "quang-tran0",
-    displayName: "Quang & Tran",
-    year: 2026,
-    contributions: 320,
-    commits: 280,
-    pullRequests: 12,
-    stars: 19,
-  };
-  const stats = statsCardSvg(fixture, "light");
-  assert.match(stats, /width="480" height="195"/);
-  assert.match(stats, /Quang &amp; Tran/);
 
   const pill = metricPillSvg("followers", 42);
   assert.match(pill, /height="40"/);

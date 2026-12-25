@@ -32,22 +32,6 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/generate-profile-metrics.mjs --output-dir profile-metrics
 
-      - name: Generate light streak card
-        uses: DenverCoder1/github-readme-streak-stats@9202e37665889fdb42d9a7df8501c1800acf761d
-        with:
-          path: profile-metrics/streak-light.svg
-          token: ${{ github.token }}
-          options: >-
-            user=quang-tran0&timezone=Asia/Ho_Chi_Minh&theme=transparent&hide_border=false&border_radius=12&card_width=480&card_height=195&background=FFFFFF&border=D0D7DE&stroke=D0D7DE&ring=188BD2&fire=188BD2&currStreakNum=188BD2&currStreakLabel=59636E&sideNums=1F2328&sideLabels=59636E&dates=59636E&disable_animations=true
-
-      - name: Generate dark streak card
-        uses: DenverCoder1/github-readme-streak-stats@9202e37665889fdb42d9a7df8501c1800acf761d
-        with:
-          path: profile-metrics/streak-dark.svg
-          token: ${{ github.token }}
-          options: >-
-            user=quang-tran0&timezone=Asia/Ho_Chi_Minh&theme=transparent&hide_border=false&border_radius=12&card_width=480&card_height=195&background=0D1117&border=30363D&stroke=30363D&ring=58A6FF&fire=58A6FF&currStreakNum=58A6FF&currStreakLabel=8B949E&sideNums=F0F6FC&sideLabels=8B949E&dates=8B949E&disable_animations=true
-
       - name: Validate generated SVGs
         run: |
           python3 - <<'PY'
@@ -57,11 +41,7 @@ jobs:
           output = Path("profile-metrics")
           expected = sorted([
               "followers-pill.svg",
-              "github-stats-dark.svg",
-              "github-stats-light.svg",
               "stars-pill.svg",
-              "streak-dark.svg",
-              "streak-light.svg",
           ])
           actual = sorted(path.name for path in output.iterdir() if path.is_file())
           if actual != expected:
@@ -80,18 +60,14 @@ jobs:
               root = ElementTree.parse(path).getroot()
               if root.tag.rsplit("}", 1)[-1] != "svg":
                   raise SystemExit(f"{name} does not have an SVG root")
-              width = root.attrib.get("width", "").removesuffix("px")
               height = root.attrib.get("height", "").removesuffix("px")
-              if name.endswith("-pill.svg"):
-                  if height != "40":
-                      raise SystemExit(f"{name} must be 40px high")
-              elif (width, height) != ("480", "195"):
-                  raise SystemExit(f"{name} must be 480x195px")
+              if height != "40":
+                  raise SystemExit(f"{name} must be 40px high")
               contents = path.read_text(encoding="utf-8").lower()
               if any(marker in contents for marker in failure_markers):
                   raise SystemExit(f"{name} contains an error response")
 
-          print("Validated all six profile metric SVGs")
+          print("Validated both profile metric SVGs")
           PY
 
       - name: Upload validated metrics
